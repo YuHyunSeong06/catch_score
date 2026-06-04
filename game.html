@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학점을 잡아라!</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Pixelify+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-target="tab-game">🎮 학점을 잡아라</button>
+    <button class="nav-tab" data-target="tab-replay">⏪ 리플레이</button>
+    <button class="nav-tab" data-target="tab-leaderboard">🏆 리더보드</button>
+  </div>
+  <div class="user-area">
+    <div class="nav-user" id="navUser">로그인 필요</div>
+    <div class="login-icon" onclick="showLoginScreen()" title="로그인">👤</div>
+  </div>
+</nav>
+
+<main id="tab-game" class="tab-page">
+  <div id="particles"></div>
+
+  <div class="screen" id="startScreen">
+    <div class="content">
+      <div class="game-title">학점을<span>잡아라!</span></div>
+      <p class="subtitle">도전과 연습, 당신의 선택은?</p>
+      <div class="input-box">
+        <input class="text-input" id="nicknameInput" type="text" placeholder="닉네임을 입력하세요" maxlength="10" autocomplete="off">
+        <button class="btn" id="startBtn">확인</button>
+      </div>
+      <a class="guest-link" onclick="guestLogin()">게스트로 플레이 &gt;</a>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="loginScreen">
+    <div class="content">
+      <h2 style="font-family:'Black Han Sans',sans-serif;font-size:2rem;margin-bottom:30px">로그인</h2>
+      <div class="form-group">
+        <input type="text" class="form-input" placeholder="ID">
+        <input type="password" class="form-input" placeholder="Password">
+      </div>
+      <div class="form-options">
+        <label><input type="checkbox"> 로그인 정보 저장</label>
+      </div>
+      <button class="btn green" style="width: 260px;" onclick="alert('로그인 서버 연결이 필요합니다.')">로그인</button>
+      
+      <button class="social-btn" onclick="alert('Google 계정 연동 대기 중')">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Google로 계속하기
+      </button>
+      <br>
+      <button class="text-btn" onclick="showScreen('signupScreen')">아직 계정이 없으신가요? 회원가입</button>
+      <br>
+      <button class="btn" style="margin-top: 30px; background: var(--card); border: 1px solid var(--border);" onclick="showScreen('startScreen')">뒤로 가기</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="signupScreen">
+    <div class="content">
+      <h2 style="font-family:'Black Han Sans',sans-serif;font-size:2rem;margin-bottom:30px">회원가입</h2>
+      <div class="form-group">
+        <input type="text" class="form-input" placeholder="ID">
+        <input type="password" class="form-input" placeholder="Password">
+        <input type="email" class="form-input" placeholder="E-mail">
+        <div style="display: flex; gap: 10px; width: 260px;">
+          <input type="text" class="form-input" style="flex: 1;" placeholder="인증코드">
+          <button class="btn" style="padding: 10px; font-size: 0.8rem; white-space: nowrap;">인증 발송</button>
+        </div>
+      </div>
+      <button class="btn purple" style="width: 260px; margin-top: 10px;" onclick="alert('가입 요청 중...')">가입하기</button>
+      <br>
+      <button class="btn" style="margin-top: 30px; background: var(--card); border: 1px solid var(--border);" onclick="showScreen('loginScreen')">뒤로 가기</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="modeScreen">
+    <div class="content">
+      <h2 style="font-family:'Black Han Sans',sans-serif;font-size:2rem;margin-bottom:30px">모드 선택</h2>
+      <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap">
+        <div class="mode-card" onclick="startChallengeMode()">
+          <div class="mode-title" style="color:var(--accent2)">🔥 도전 모드</div>
+          <p class="mode-desc">6개의 과목 슬롯을 돌려 연속으로 게임을 진행하고 최종 학점을 부여받습니다.</p>
+        </div>
+        <div class="mode-card" onclick="showScreen('practiceSelectScreen')">
+          <div class="mode-title" style="color:var(--accent3)">🎯 연습 모드</div>
+          <p class="mode-desc">원하는 학점의 게임을 선택하여 단판으로 실력을 연습합니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="practiceSelectScreen">
+    <div class="content">
+      <h2 style="font-family:'Black Han Sans',sans-serif;font-size:2rem;margin-bottom:30px">연습할 게임 선택</h2>
+      <div class="btn-group">
+        <button class="btn green" onclick="startPracticeGame(1)">1학점 (공룡게임)</button>
+        <button class="btn yellow" onclick="startPracticeGame(2)">2학점 (리듬게임)</button>
+        <button class="btn purple" onclick="startPracticeGame(3)">3학점 (폭탄피하기)</button>
+      </div>
+      <button class="btn" style="background:var(--card);border:1px solid var(--border);margin-top:30px" onclick="showScreen('modeScreen')">뒤로 가기</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="slotScreen">
+    <div class="content">
+      <div class="slot-title">📋 수강신청</div>
+      <div class="slot-subtitle">이번 학기 운명이 결정됩니다</div>
+      <div class="slots-container" id="slotsContainer"></div>
+      <button class="btn yellow" id="spinBtn" style="margin-top:1.5rem;font-size:1.2rem;padding:16px 40px;">🎰 수강신청 시작!</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="gameScreen">
+    <div class="content">
+      <div class="game-header">
+        <div class="game-info-left" id="gameInfoLeft">과목명</div>
+        <div class="game-stats">
+          <div class="stat-item"><span class="stat-label">TIME</span><span class="stat-value" id="statTime">60</span></div>
+          <div class="stat-item"><span class="stat-label" id="statScoreLabel">SCORE</span><span class="stat-value" id="statScore">0</span></div>
+        </div>
+      </div>
+      
+      <div style="position:relative;flex:1;overflow:hidden;" id="canvasWrapper">
+        <canvas id="gameCanvas"></canvas>
+        <div id="gameOverOverlay" class="game-over-overlay" style="display:none">
+          <div class="game-over-text">TIME'S UP!</div>
+          <div id="gameOverScore" style="font-size:1.5rem;color:var(--text);margin-bottom:20px">Score: 0</div>
+          <div id="practiceBtns" style="display:none;gap:12px">
+            <button class="btn yellow" id="retryPracticeBtn">🔄 재시도</button>
+            <button class="btn" onclick="showScreen('practiceSelectScreen')">메뉴로</button>
+          </div>
+          <button class="btn green" id="gameOverNextBtn" style="display:none">결과 보기 →</button>
+        </div>
+      </div>
+      
+      <div id="rhythmLanes" style="display:none"></div>
+      
+      <div class="history-bar" id="historyBar" style="display:none">
+        <div class="history-title">이전 기록:</div>
+        <div id="historyBlocks" style="display:flex;gap:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="gradeScreen">
+    <div class="content">
+      <p style="color:var(--text-muted);letter-spacing:3px;font-size:.8rem;margin-bottom:.5rem" id="gradeSubject">과목명</p>
+      <h2 style="font-family:'Black Han Sans',sans-serif;font-size:1.5rem;margin-bottom:1rem">결과</h2>
+      <div class="grade-display" id="gradeLetter">A</div>
+      <button class="btn" id="gradeNextBtn" style="margin-top:1rem">다음 게임 →</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="finalScreen">
+    <div class="content">
+      <div style="font-family:'Black Han Sans',sans-serif;font-size:2rem;margin-bottom:.5rem">📊 최종 성적표</div>
+      <div class="transcript" id="transcriptTable"></div>
+      <div id="scholarshipMsg" class="scholarship-msg"></div>
+      <div class="btn-group">
+        <button class="btn" onclick="resetToModeSelect()">🔄 메뉴로 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="countdown">
+    <div class="count-num" id="countNum">3</div>
+    <div class="count-info" id="countNextInfo" style="display:none"></div>
+  </div>
+</main>
+
+<main id="tab-replay" class="tab-page hidden" style="overflow-y:auto">
+  <div class="board-container">
+    <div class="board-title">⏪ 내 플레이 기록 (로컬)</div>
+    <table class="board-table">
+      <thead><tr><th>날짜</th><th>모드</th><th>닉네임</th><th>평점(GPA)</th></tr></thead>
+      <tbody id="replayBody">
+        <tr><td colspan="4" style="padding:40px;color:var(--text-muted)">아직 기록이 없습니다. 도전을 완료해보세요!</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<main id="tab-leaderboard" class="tab-page hidden" style="overflow-y:auto">
+  <div class="board-container">
+    <div class="board-title">🏆 명예의 전당 (Top 5)</div>
+    <table class="board-table">
+      <thead><tr><th>순위</th><th>닉네임</th><th>GPA</th><th>비고</th></tr></thead>
+      <tbody>
+        <tr><td>🥇 1위</td><td style="color:var(--accent2);font-weight:bold">컴공괴물</td><td>4.00</td><td>올A+ </td></tr>
+        <tr><td>🥈 2위</td><td>수강신청마스터</td><td>3.85</td><td></td></tr>
+        <tr><td>🥉 3위</td><td>타이밍신</td><td>3.60</td><td>장학금 수령</td></tr>
+        <tr><td>4위</td><td>F폭탄생존자</td><td>3.15</td><td></td></tr>
+        <tr><td>5위</td><td>재수강예정자</td><td>2.50</td><td></td></tr>
+      </tbody>
+    </table>
+    <p style="text-align:center;color:var(--text-muted);font-size:0.8rem;margin-top:20px">* 본 리더보드는 시뮬레이션용 임의 데이터입니다.</p>
+  </div>
+</main>
+
+<script>
+// ─── PARTICLE INIT ───
+(function(){
+  const container = document.getElementById('particles');
+  const colors = ['#ff004d','#ffec27','#00e436','#29adff'];
+  for(let i=0;i<15;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random()*100+'vw';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.setProperty('--dx', (Math.random()*100-50)+'px');
+    p.style.animationDuration = (8+Math.random()*12)+'s';
+    p.style.animationDelay = (-Math.random()*20)+'s';
+    p.style.opacity = .3+Math.random()*.5;
+    container.appendChild(p);
+  }
+})();
+
+// ─── 8-BIT SPRITE HELPER ───
+function drawSprite(ctx, grid, x, y, scale, palette){
+  for(let r=0;r<grid.length;r++){
+    const row = grid[r];
+    for(let c=0;c<row.length;c++){
+      const k = row[c];
+      if(k === '.' || k === ' ') continue;
+      const col = palette[k]; if(!col) continue;
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.floor(x + c*scale), Math.floor(y + r*scale), scale, scale);
+    }
+  }
+}
+
+// ─── STATE ───
+const state = {
+  nickname: '',
+  mode: 'none', 
+  slots: [],        
+  currentSlot: 0,   
+  results: [], 
+  practiceCredit: 1
+};
+const SUBJECTS = ['교양필수A','전공기초','전공심화','교양선택','전공필수','졸업프로젝트'];
+const GAME_DURATION = 60; 
+
+// ─── TAB NAVIGATION LOGIC ───
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    const target = e.target.getAttribute('data-target');
+    
+    if(state.mode === 'challenge' && state.currentSlot > 0 && state.currentSlot < 6) {
+      if(!confirm("진행 중인 게임이 있습니다. 탭을 이동하면 기록이 무효화되고 초기화됩니다. 이동하시겠습니까?")) return;
+      stopGame();
+      resetToModeSelect();
+    } else if (state.mode === 'practice' && gameActive) {
+      stopGame();
+      showScreen('practiceSelectScreen');
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    document.querySelectorAll('.tab-page').forEach(p => p.classList.add('hidden'));
+    document.getElementById(target).classList.remove('hidden');
+  });
+});
+
+function resetToModeSelect() {
+  state.slots = [];
+  state.currentSlot = 0;
+  state.results = [];
+  state.mode = 'none';
+  document.getElementById('historyBar').style.display = 'none';
+  document.getElementById('historyBlocks').innerHTML = '';
+  showScreen('modeScreen');
+}
+
+// ─── SCREEN UTILS ───
+function showScreen(id){
+  document.querySelectorAll('#tab-game .screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+// ─── START FLOW & LOGIN ───
+document.getElementById('startBtn').addEventListener('click', login);
+document.getElementById('nicknameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
+
+function login(){
+  document.activeElement.blur();
+  const name = document.getElementById('nicknameInput').value.trim();
+  if(!name){ document.getElementById('nicknameInput').focus(); return; }
+  state.nickname = name;
+  document.getElementById('navUser').textContent = name;
+  showScreen('modeScreen');
+}
+
+function guestLogin() {
+  document.activeElement.blur();
+  state.nickname = "게스트";
+  document.getElementById('navUser').textContent = "게스트";
+  showScreen('modeScreen');
+}
+
+function showLoginScreen() {
+  if (state.mode === 'none' || state.mode === 'practice' || (state.mode === 'challenge' && state.currentSlot === 0)) {
+    showScreen('loginScreen');
+  } else {
+    alert('게임 진행 중에는 로그인 화면으로 이동할 수 없습니다. 메뉴로 먼저 돌아가주세요.');
+  }
+}
+
+// ─── CHALLENGE MODE FLOW ───
+function startChallengeMode() {
+  state.mode = 'challenge';
+  state.slots = [];
+  state.currentSlot = 0;
+  state.results = [];
+  document.getElementById('historyBlocks').innerHTML = '';
+  showScreen('slotScreen');
+  buildSlots();
+}
+
+function buildSlots(){
+  const container = document.getElementById('slotsContainer');
+  container.innerHTML = '';
+  for(let i=0;i<6;i++){
+    const div = document.createElement('div');
+    div.className = 'slot';
+    div.id = `slot${i}`;
+    div.innerHTML = `<span class="slot-num">?</span><span class="slot-label">${SUBJECTS[i].slice(0,5)}</span>`;
+    container.appendChild(div);
+  }
+  const btn = document.getElementById('spinBtn');
+  btn.disabled = false;
+  btn.textContent = '🎰 수강신청 시작!';
+  btn.className = 'btn yellow';
+  btn.onclick = spinAll;
+}
+
+async function spinAll(){
+  document.activeElement.blur();
+  const btn = document.getElementById('spinBtn');
+  btn.disabled = true;
+  btn.textContent = '🎰 롤링 중...';
+  
+  state.slots = [];
+  const finals = Array.from({length:6}, ()=> {
+    const r = Math.random();
+    if(r<0.34) return 1; if(r<0.67) return 2; return 3;
+  });
+
+  for(let i=0;i<6;i++){
+    const slotEl = document.getElementById(`slot${i}`);
+    slotEl.classList.add('current', 'spinning');
+    const numEl = slotEl.querySelector('.slot-num');
+
+    let tick = 0;
+    const interval = setInterval(()=>{ numEl.textContent = [1,2,3][tick%3]; tick++; }, 80);
+
+    await sleep(600 + i*200);
+    clearInterval(interval);
+    slotEl.classList.remove('spinning','current');
+    
+    numEl.textContent = finals[i];
+    slotEl.classList.add(`done-${finals[i]}`);
+    state.slots.push(finals[i]);
+    await sleep(200);
+  }
+
+  await sleep(500);
+  btn.textContent = '🎮 1라운드 시작!';
+  btn.className = 'btn green';
+  btn.disabled = false;
+  btn.onclick = () => startChallengeGame();
+}
+
+// ─── PRACTICE MODE FLOW ───
+function startPracticeGame(credit) {
+  state.mode = 'practice';
+  state.practiceCredit = credit;
+  document.getElementById('historyBar').style.display = 'none';
+  launchGame(credit, `연습 모드 (${credit}학점)`);
+}
+
+// ─── GENERAL GAME LAUNCHER ───
+async function startChallengeGame(){
+  const credit = state.slots[state.currentSlot];
+  
+  const historyContainer = document.getElementById('historyBlocks');
+  if(state.results.length > 0) {
+    document.getElementById('historyBar').style.display = 'flex';
+    historyContainer.innerHTML = state.results.map((r, i) => 
+      `<div class="history-block c${r.credit}">${i+1}번: ${r.credit}학점 (${r.grade})</div>`
+    ).join('');
+  } else {
+    document.getElementById('historyBar').style.display = 'none';
+  }
+
+  launchGame(credit, `${state.currentSlot+1}/6 · ${SUBJECTS[state.currentSlot]}`);
+}
+
+async function launchGame(credit, leftTitle) {
+  document.activeElement.blur();
+  showScreen('gameScreen');
+  document.getElementById('gameInfoLeft').textContent = leftTitle;
+  document.getElementById('gameOverOverlay').style.display = 'none';
+
+  await showCountdown(credit);
+
+  if(credit === 1) startObstacleGame();
+  else if(credit === 2) startRhythmGame();
+  else startBombGame();
+}
+
+async function showCountdown(credit){
+  const el = document.getElementById('countdown');
+  const numEl = document.getElementById('countNum');
+  const infoEl = document.getElementById('countNextInfo');
+  
+  const titles = {1:'장애물 피하기', 2:'리듬 타일 치기', 3:'F폭탄 서바이벌'};
+  infoEl.textContent = `다음: ${credit}학점 (${titles[credit]})`;
+  infoEl.style.display = state.mode === 'challenge' ? 'block' : 'none';
+  el.style.display = 'flex';
+
+  for(let n=3;n>=1;n--){
+    numEl.textContent = n;
+    numEl.style.animation = 'none'; void numEl.offsetWidth;
+    numEl.style.animation = 'countFade .8s ease-out forwards';
+    await sleep(800);
+  }
+  numEl.textContent = 'GO!';
+  numEl.style.animation = 'none'; void numEl.offsetWidth;
+  numEl.style.animation = 'countFade .8s ease-out forwards';
+  await sleep(700);
+  el.style.display = 'none';
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ─── GAME ENGINE (Shared Logic) ───
+let gameLoop = null, gameActive = false, timeLeft = GAME_DURATION, score = 0, timerInterval = null;
+
+function getCanvas(){
+  const canvas = document.getElementById('gameCanvas');
+  const wrapper = document.getElementById('canvasWrapper');
+  canvas.width = wrapper.clientWidth; canvas.height = wrapper.clientHeight;
+  return canvas;
+}
+
+function startTimer(onEnd){
+  timeLeft = GAME_DURATION;
+  document.getElementById('statTime').textContent = timeLeft;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    timeLeft--; document.getElementById('statTime').textContent = timeLeft;
+    if(timeLeft<=0){ clearInterval(timerInterval); gameActive = false; cancelAnimationFrame(gameLoop); onEnd(); }
+  }, 1000);
+}
+
+function stopGame(){ clearInterval(timerInterval); gameActive = false; cancelAnimationFrame(gameLoop); }
+
+function handleGameOver(finalScore, label){
+  document.getElementById('gameOverOverlay').style.display = 'flex';
+  document.getElementById('gameOverScore').textContent = `${label}: ${finalScore}`;
+  
+  const nextBtn = document.getElementById('gameOverNextBtn');
+  const pracBtns = document.getElementById('practiceBtns');
+
+  if(state.mode === 'challenge') {
+    nextBtn.style.display = 'inline-block';
+    pracBtns.style.display = 'none';
+    nextBtn.onclick = () => processChallengeResult(finalScore);
+  } else {
+    nextBtn.style.display = 'none';
+    pracBtns.style.display = 'flex';
+    document.getElementById('retryPracticeBtn').onclick = () => startPracticeGame(state.practiceCredit);
+  }
+}
+
+function processChallengeResult(finalScore){
+  const credit = state.slots[state.currentSlot];
+  const thresholds = getThresholds(credit, finalScore);
+  let grade, gpa;
+  if(finalScore >= thresholds.A){ grade='A'; gpa=4.0; }
+  else if(finalScore >= thresholds.B){ grade='B'; gpa=3.0; }
+  else { grade='C'; gpa=2.0; }
+
+  state.results.push({ credit, grade, gpa, score: finalScore, subject: SUBJECTS[state.currentSlot] });
+  state.currentSlot++;
+  
+  showScreen('gradeScreen');
+  document.getElementById('gradeSubject').textContent = SUBJECTS[state.currentSlot-1];
+  const letterEl = document.getElementById('gradeLetter');
+  letterEl.textContent = grade;
+  letterEl.className = `grade-display grade-${grade}`;
+  
+  document.getElementById('gradeNextBtn').onclick = () => {
+    if(state.currentSlot >= 6) generateFinalTranscript();
+    else startChallengeGame();
+  };
+}
+
+function getThresholds(credit, score){
+  if(credit===1) return { A:30, B:15 };
+  if(credit===2) return { A:25, B:12 };
+  if(credit===3) return { A:45, B:25 };
+  return { A:50, B:25 };
+}
+
+function generateFinalTranscript(){
+  showScreen('finalScreen');
+  const tbody = state.results.map((r)=>{
+    const colors = {A:'var(--accent3)',B:'var(--accent2)',C:'var(--accent4)'};
+    return `<div class="transcript-row">
+      <div><div>${r.subject}</div><div class="tr-credit">${r.credit}학점</div></div>
+      <div style="display:flex;align-items:center;gap:16px"><span class="tr-grade" style="color:${colors[r.grade]}">${r.grade}</span></div>
+    </div>`;
+  }).join('');
+
+  const totalCredits = state.results.reduce((a,r)=>a+r.credit,0);
+  const weightedSum = state.results.reduce((a,r)=>a+r.gpa*r.credit,0);
+  const gpa = weightedSum / totalCredits;
+
+  document.getElementById('transcriptTable').innerHTML = `
+    <div class="transcript-header"><div class="transcript-title">${state.nickname}님의 성적표</div></div>
+    ${tbody}
+    <div class="gpa-total"><div style="color:var(--text-muted);font-size:.8rem">평균 학점</div><div class="gpa-number">${gpa.toFixed(2)}</div></div>
+  `;
+
+  const msgEl = document.getElementById('scholarshipMsg');
+  if(gpa >= 3.5){ msgEl.textContent = '🏆 장학금 수령!!'; msgEl.className = 'scholarship-msg scholarship-yes'; }
+  else { msgEl.textContent = '😭 재수강...'; msgEl.className = 'scholarship-msg scholarship-no'; }
+
+  // 로컬 기록(리플레이)에 추가
+  const dateStr = new Date().toLocaleDateString();
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${dateStr}</td><td>도전</td><td>${state.nickname}</td><td style="font-weight:bold;color:var(--accent)">${gpa.toFixed(2)}</td>`;
+  const body = document.getElementById('replayBody');
+  if(body.querySelector('td[colspan]')) body.innerHTML = '';
+  body.prepend(tr);
+}
+
+// ════════════════════════════════════════════
+// ─── GAME 1: OBSTACLE DODGE (1학점) ───
+// ════════════════════════════════════════════
+function startObstacleGame(){
+  document.getElementById('statScoreLabel').textContent = '회피';
+  document.getElementById('statScore').textContent = '0';
+  document.getElementById('rhythmLanes').style.display = 'none';
+
+  const canvas = getCanvas(); const ctx = canvas.getContext('2d');
+  score = 0; gameActive = true;
+  const player = { x: 80, y: canvas.height * 0.7, w: 44, h: 50, vy: 0, onGround: true, frame: 0 };
+  const ground = canvas.height * 0.7 + player.h;
+  let obstacles = [], obstacleTimer = 0, obstacleInterval = 90, gameSpeed = 4, frameCount = 0, bgOffset = 0;
+
+  function jump(){ if(player.onGround){ player.vy = -13; player.onGround = false; } }
+  function keyH(e){ if(e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if(gameActive) jump(); } }
+  document.addEventListener('keydown', keyH);
+  canvas.addEventListener('click', ()=>{ if(gameActive) jump(); });
+
+  function spawnObstacle(){
+    const types = ['cactus','book','desk'];
+    const type = types[Math.floor(Math.random()*types.length)];
+    const h = type==='desk' ? 36 : (30+Math.random()*30);
+    obstacles.push({ x: canvas.width + 20, w: type==='desk' ? 60 : 24, h, type, passed: false });
+  }
+
+  // 8-bit 런너 스프라이트 (44x52, scale 4 → 11x13 grid)
+  const RUNNER_PAL = { R:'#ff004d', S:'#ffccaa', K:'#1a1a2e', Y:'#ffec27', U:'#29adff', W:'#ffffff' };
+  const RUNNER_A = [
+    "...RRRRRR..",
+    "..RRRRRRRR.",
+    "..KSSSSSSK.",
+    "..SKSSSKSS.",
+    "..SSSWSSSS.",
+    "..SKKKKKSS.",
+    "...SSSSS...",
+    ".YYYYYYYY..",
+    "YYYUYYUYYY.",
+    "YYUUUUUUYY.",
+    ".UU.UU.UU..",
+    ".KK....KKK.",
+    "KKK.....KK.",
+  ];
+  const RUNNER_B = [
+    "...RRRRRR..",
+    "..RRRRRRRR.",
+    "..KSSSSSSK.",
+    "..SKSSSKSS.",
+    "..SSSWSSSS.",
+    "..SKKKKKSS.",
+    "...SSSSS...",
+    ".YYYYYYYY..",
+    "YYYUYYUYYY.",
+    "YYUUUUUUYY.",
+    ".UU.UU.UU..",
+    "KKK....KK..",
+    ".KK.....KKK",
+  ];
+  function drawPlayer(x, y, w, h, frame){
+    const f = Math.floor(frame/8)%2;
+    drawSprite(ctx, f===0 ? RUNNER_A : RUNNER_B, x, y-2, 4, RUNNER_PAL);
+  }
+
+  // 8-bit 장애물 스프라이트
+  const CACTUS_PAL = { G:'#00e436', D:'#008751', K:'#000000' };
+  const CACTUS = [
+    "..GG..",
+    "..GG..",
+    "G.GG.G",
+    "G.GG.G",
+    "GGGGGG",
+    "DDGGDD",
+    "..GG..",
+    "..GG..",
+    "..GG..",
+    "..GG..",
+    "..GG..",
+    "DDGGDD",
+  ];
+  const BOOK_PAL = { R:'#ff004d', D:'#7a0026', W:'#fff1e8', Y:'#ffec27', K:'#1a1a2e' };
+  const BOOK = [
+    "KKKKKK",
+    "KRRYRRK",
+    "KRWWWRK",
+    "KRWKWRK",
+    "KRWWWRK",
+    "KRRYRRK",
+    "KDDDDDK",
+    "KKKKKKK",
+  ];
+  const DESK_PAL = { P:'#7b68ee', D:'#3d2e9e', K:'#000000', H:'#ffec27' };
+  const DESK = [
+    "PPPPPPPPPPPPPPP",
+    "PHHHHHHHHHHHHHP",
+    "PPPPPPPPPPPPPPP",
+    "DD.........DDD.",
+    "DD.........DDD.",
+    "DD.........DDD.",
+    "DD.........DDD.",
+    "DDD.......DDDD.",
+  ];
+  function drawObstacle(obs){
+    const y = ground - obs.h;
+    if(obs.type==='cactus'){
+      const s = Math.max(3, Math.floor(obs.h/12));
+      drawSprite(ctx, CACTUS, obs.x, y, s, CACTUS_PAL);
+    } else if(obs.type==='book'){
+      const s = Math.max(3, Math.floor(obs.h/8));
+      drawSprite(ctx, BOOK, obs.x, y, s, BOOK_PAL);
+    } else {
+      const s = Math.max(3, Math.floor(obs.h/8));
+      drawSprite(ctx, DESK, obs.x-6, y, s, DESK_PAL);
+    }
+  }
+
+  function loop(){
+    if(!gameActive) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    bgOffset = (bgOffset + gameSpeed*0.3) % canvas.width;
+    
+    ctx.fillStyle = '#0d0221'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#240b47'; ctx.fillRect(0, ground, canvas.width, canvas.height-ground);
+    ctx.fillStyle = '#ffec27'; ctx.fillRect(0, ground, canvas.width, 3);
+
+    player.vy += 0.6; player.y += player.vy;
+    if(player.y >= canvas.height * 0.7){ player.y = canvas.height * 0.7; player.vy = 0; player.onGround = true; }
+    
+    drawPlayer(player.x, player.y, player.w, player.h, player.onGround ? player.frame : 0);
+
+    obstacleTimer++;
+    if(obstacleTimer >= obstacleInterval){ spawnObstacle(); obstacleTimer = 0; obstacleInterval = Math.max(45, obstacleInterval - 1); gameSpeed = Math.min(9, gameSpeed + 0.05); }
+
+    for(let i=obstacles.length-1;i>=0;i--){
+      const obs = obstacles[i]; obs.x -= gameSpeed;
+      drawObstacle(obs);
+
+      if(player.x+38 > obs.x && player.x+6 < obs.x+obs.w && player.y+46 > ground-obs.h){
+        stopGame(); document.removeEventListener('keydown', keyH); handleGameOver(score, '회피'); return;
+      }
+      if(!obs.passed && obs.x + obs.w < player.x){ obs.passed = true; score++; document.getElementById('statScore').textContent = score; }
+      if(obs.x < -100) obstacles.splice(i,1);
+    }
+    player.frame++;
+    gameLoop = requestAnimationFrame(loop);
+  }
+  startTimer(()=>{ document.removeEventListener('keydown', keyH); handleGameOver(score, '회피'); });
+  gameLoop = requestAnimationFrame(loop);
+}
+
+// ════════════════════════════════════════════
+// ─── GAME 2: RHYTHM GAME (2학점) ───
+// ════════════════════════════════════════════
+function startRhythmGame(){
+  document.getElementById('statScoreLabel').textContent = 'HIT';
+  document.getElementById('statScore').textContent = '0';
+  
+  const lanesEl = document.getElementById('rhythmLanes');
+  lanesEl.style.display = 'flex'; lanesEl.innerHTML = '';
+  const KEYS = ['1','2','3','4','5'],
+        COLORS    = ['#ff004d','#ffec27','#00e436','#ab5236','#29adff'],
+        LANE_DARK = ['#7a0026','#a08400','#008751','#5e2e16','#0d4a8a'];
+  const laneBtns = [];
+
+  for(let i=0;i<5;i++){
+    const btn = document.createElement('div'); btn.className = 'rhythm-lane-btn';
+    btn.innerHTML = `<span style="font-size:1.2rem">${['♩','♪','♫','♬','🎵'][i]}</span><span class="key-label">${KEYS[i]}</span>`;
+    btn.style.borderColor = COLORS[i]; laneBtns.push(btn); lanesEl.appendChild(btn);
+  }
+
+  const canvas = getCanvas(); const ctx = canvas.getContext('2d');
+  let tiles = [], spawnTimer = 0, spawnInterval = 45, gameSpeed = 3.5;
+  score = 0; gameActive = true;
+  const laneW = canvas.width / 5, HIT_ZONE_Y = canvas.height - 80, HIT_ZONE_H = 40;
+
+  function flashLane(idx, type){
+    laneBtns[idx].classList.remove('hit','miss'); void laneBtns[idx].offsetWidth;
+    laneBtns[idx].classList.add(type); setTimeout(()=>laneBtns[idx].classList.remove(type), 200);
+  }
+
+  function tryHit(idx){
+    if(!gameActive) return;
+    let best = null, bestDist = Infinity;
+    for(const t of tiles){
+      if(t.lane !== idx || t.hit) continue;
+      const dist = Math.abs(t.y + t.h/2 - (HIT_ZONE_Y + HIT_ZONE_H/2));
+      if(dist < 60 && dist < bestDist){ bestDist = dist; best = t; }
+    }
+    if(best){ best.hit = true; score++; flashLane(idx, 'hit'); best.flash = 8; } 
+    else { score = Math.max(0, score - 5); flashLane(idx, 'miss'); }
+    document.getElementById('statScore').textContent = score;
+  }
+
+  function keyH(e){ const idx = KEYS.indexOf(e.key); if(idx !== -1){ e.preventDefault(); tryHit(idx); } }
+  document.addEventListener('keydown', keyH);
+  laneBtns.forEach((btn, i)=> { btn.addEventListener('mousedown', ()=>tryHit(i)); btn.addEventListener('touchstart', (e)=>{ e.preventDefault(); tryHit(i); }); });
+
+  function loop(){
+    if(!gameActive) return;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#0d0221'; ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // 히트존 — 8비트 픽셀 블록
+    for(let i=0;i<5;i++){
+      const lx = i*laneW+4, lw = laneW-8;
+      ctx.fillStyle = '#000'; ctx.fillRect(lx, HIT_ZONE_Y, lw, HIT_ZONE_H);
+      ctx.fillStyle = COLORS[i];
+      ctx.fillRect(lx, HIT_ZONE_Y, lw, 4);
+      ctx.fillRect(lx, HIT_ZONE_Y+HIT_ZONE_H-4, lw, 4);
+      ctx.fillRect(lx, HIT_ZONE_Y, 4, HIT_ZONE_H);
+      ctx.fillRect(lx+lw-4, HIT_ZONE_Y, 4, HIT_ZONE_H);
+    }
+
+    spawnTimer++; if(spawnTimer >= spawnInterval){
+      tiles.push({ lane: Math.floor(Math.random()*5), x: Math.floor(Math.random()*5)*laneW+4, y: -80, w: laneW-8, h: 60+Math.random()*40, hit: false, flash:0 });
+      spawnTimer = 0; spawnInterval = Math.max(28, spawnInterval - 0.3); gameSpeed = Math.min(7, gameSpeed + 0.02);
+    }
+
+    for(let i=tiles.length-1;i>=0;i--){
+      const t = tiles[i];
+      t.y += gameSpeed;
+
+      // 히트시 픽셀 번쩍
+      if(t.hit){
+        if(t.flash > 0){
+          ctx.fillStyle = `rgba(255,241,232,${t.flash/8})`;
+          ctx.fillRect(t.x, t.y, t.w, t.h);
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(t.x, t.y, t.w, 4);
+          ctx.fillRect(t.x, t.y+t.h-4, t.w, 4);
+          t.flash--;
+        } else {
+          tiles.splice(i,1);
+        }
+        continue;
+      }
+
+      // 8비트 픽셀 타일: 본체 + 어두운 베이스 + 하이라이트 + 검정 테두리
+      const col = COLORS[t.lane];
+      const dark = LANE_DARK[t.lane];
+      // outline
+      ctx.fillStyle = '#000';
+      ctx.fillRect(t.x-2, t.y-2, t.w+4, t.h+4);
+      // body
+      ctx.fillStyle = dark;
+      ctx.fillRect(t.x, t.y, t.w, t.h);
+      ctx.fillStyle = col;
+      ctx.fillRect(t.x, t.y, t.w, Math.floor(t.h*0.55));
+      // top shine
+      ctx.fillStyle = '#fff1e8';
+      ctx.fillRect(t.x+4, t.y+4, t.w-8, 4);
+      // pixel rivets
+      ctx.fillStyle = '#000';
+      ctx.fillRect(t.x+6, t.y+t.h-10, 4, 4);
+      ctx.fillRect(t.x+t.w-10, t.y+t.h-10, 4, 4);
+
+      if(t.y > canvas.height) {
+        tiles.splice(i,1);
+        score = Math.max(0, score - 5);
+        document.getElementById('statScore').textContent = score;
+      }
+    }
+    gameLoop = requestAnimationFrame(loop);
+  }
+  startTimer(()=>{ document.removeEventListener('keydown', keyH); lanesEl.style.display = 'none'; handleGameOver(score, 'HIT'); });
+  gameLoop = requestAnimationFrame(loop);
+}
+
+// ════════════════════════════════════════════
+// ─── GAME 3: BOMB DODGE (3학점) ───
+// ════════════════════════════════════════════
+function startBombGame(){
+  document.getElementById('statScoreLabel').textContent = 'SEC';
+  document.getElementById('statScore').textContent = '0';
+  document.getElementById('rhythmLanes').style.display = 'none';
+
+  const canvas = getCanvas(); const ctx = canvas.getContext('2d');
+  const COLS = 6, cellW = Math.min(canvas.width / COLS, 100), startX = (canvas.width - cellW*COLS) / 2;
+  const playerY = canvas.height - 140, playerW = cellW - 16, playerH = 54;
+  let playerCol = 2, bombs = [], bombTimer = 0, bombInterval = 60, bombSpeed = 3, frameCount = 0;
+  score = 0; gameActive = true;
+
+  function movePl(dir){ if(!gameActive) return; playerCol = Math.max(0, Math.min(COLS-1, playerCol+dir)); }
+  function keyH(e){ if(e.code==='ArrowLeft') { e.preventDefault(); movePl(-1); } if(e.code==='ArrowRight') { e.preventDefault(); movePl(+1); } }
+  document.addEventListener('keydown', keyH);
+
+  // 8비트 F 폭탄 스프라이트 (10x12 grid)
+  const FBOMB_PAL_BASE = { K:'#000000', S:'#ffec27', W:'#fff1e8' };
+  const F_GRID = [
+    "KKKKKKKKKK",
+    "KCCCCCCCCK",
+    "KCWWWWWWCK",
+    "KCFFFFFFCK",
+    "KCFFFFFFCK",
+    "KCFFWWWWCK",
+    "KCFFFFFWCK",
+    "KCFFFFFWCK",
+    "KCFFWWWWCK",
+    "KCFFWWWWCK",
+    "KCFFWWWWCK",
+    "KCCCCCCCCK",
+    "KKKKKKKKKK",
+  ];
+  function drawF(x, y, w, h, color){
+    const s = Math.max(3, Math.floor(w/10));
+    // 폭탄 본체
+    drawSprite(ctx, F_GRID, x, y, s, { ...FBOMB_PAL_BASE, C: color, F:'#000', W:'#fff1e8' });
+    // 도화선 + 깜빡이는 불꽃
+    const fuseX = x + 6*s, fuseY = y - s*3;
+    ctx.fillStyle = '#000'; ctx.fillRect(fuseX, fuseY, s, s*3);
+    if(frameCount%8 < 4){
+      ctx.fillStyle = '#ffec27'; ctx.fillRect(fuseX-s, fuseY-s*2, s*3, s*2);
+      ctx.fillStyle = '#ff004d'; ctx.fillRect(fuseX, fuseY-s*3, s, s);
+      ctx.fillStyle = '#fff1e8'; ctx.fillRect(fuseX, fuseY-s*2, s, s);
+    }
+  }
+
+  // 8비트 겁먹은 학생 스프라이트 (11x13 grid)
+  const PANIC_PAL = { K:'#000000', S:'#ffccaa', H:'#3d2e9e', Y:'#ffec27', U:'#29adff', W:'#fff1e8', R:'#ff004d' };
+  const PANIC_A = [
+    "...HHHHH...",
+    "..HHHHHHH..",
+    "..HSSSSSH..",
+    "..SKSSSKS..",
+    "..SSSWSSS..",
+    "..SROOOR.S.",
+    "...SSSSS...",
+    "Y.YYYUYYY.Y",
+    "Y.YUUUUUY.Y",
+    ".YYUUUUUYY.",
+    ".YYYYYYY.Y.",
+    ".KK...KKK..",
+    "KKK....KK..",
+  ];
+  const PANIC_B = [
+    "...HHHHH...",
+    "..HHHHHHH..",
+    "..HSSSSSH..",
+    "..SKSSSKS..",
+    "..SSSWSSS..",
+    "..SROOOR.S.",
+    "...SSSSS...",
+    "Y.YYYUYYY.Y",
+    "Y.YUUUUUY.Y",
+    ".YYUUUUUYY.",
+    ".YYYYYYY.Y.",
+    "KKK...KK...",
+    ".KK....KKK.",
+  ];
+  function drawPlayer(col){
+    const x = startX + col*cellW + (cellW-playerW)/2;
+    const y = playerY;
+    const lf = Math.floor(frameCount/8)%2;
+    const s = Math.max(3, Math.floor(playerW/11));
+    drawSprite(ctx, lf===0 ? PANIC_A : PANIC_B, x, y-s*2, s, { ...PANIC_PAL, O:'#000' });
+  }
+
+  function loop(){
+    if(!gameActive) return;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#0d0221'; ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    for(let c=0;c<COLS;c++){
+      ctx.fillStyle = c===playerCol ? '#240b47' : '#1a0933'; ctx.fillRect(startX + c*cellW, playerY-5, cellW, canvas.height-(playerY-5));
+      // 8비트 격자 — 픽셀 외곽선
+      ctx.fillStyle = '#000'; ctx.fillRect(startX + c*cellW, playerY-5, 2, canvas.height);
+    }
+
+    bombTimer++; if(bombTimer >= bombInterval){
+      const cols = []; while(cols.length < 3){ const c = Math.floor(Math.random()*COLS); if(!cols.includes(c)) cols.push(c); }
+      for(const c of cols) bombs.push({ col:c, y:-60, w: cellW*0.5, h:54 });
+      bombTimer = 0; bombInterval = Math.max(35, bombInterval - 1); bombSpeed = Math.min(10, bombSpeed + 0.1);
+    }
+
+    const BOMB_COLORS = ['#ff004d','#ffec27','#29adff'];
+    for(let i=bombs.length-1;i>=0;i--){
+      const b = bombs[i]; b.y += bombSpeed;
+      const bx = startX + b.col*cellW + (cellW - b.w)/2;
+      const color = BOMB_COLORS[i%3];
+      drawF(bx, b.y, b.w, b.h, color);
+
+      const px = startX + playerCol*cellW + (cellW-playerW)/2;
+      if(px < bx + b.w && px + playerW > bx && b.y + b.h > playerY && b.y < playerY + playerH){
+        stopGame(); document.removeEventListener('keydown', keyH); handleGameOver(score, 'SEC'); return;
+      }
+      if(b.y > canvas.height) bombs.splice(i,1);
+    }
+
+    drawPlayer(playerCol);
+    
+    if(frameCount % 60 === 0 && gameActive){ score++; document.getElementById('statScore').textContent = score; }
+    frameCount++; gameLoop = requestAnimationFrame(loop);
+  }
+  startTimer(()=>{ document.removeEventListener('keydown', keyH); handleGameOver(score, 'SEC'); });
+  gameLoop = requestAnimationFrame(loop);
+}
+
+document.getElementById('gameCanvas').addEventListener('touchstart', (e)=>{
+  if(!gameActive) return;
+  const touch = e.touches[0];
+  if(touch.clientX < document.getElementById('gameCanvas').width/2) document.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowLeft'}));
+  else document.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight'}));
+});
+</script>
+</body>
+</html>
